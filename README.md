@@ -5,7 +5,6 @@
 
 A lightweight Python tool that detects SSH brute-force activity by analyzing Linux authentication logs. It is detection-only: it does not block IPs, modify firewall rules, or change any system configuration.
 
-
 ## What It Does
 
 - Reads `/var/log/auth.log` (configurable)
@@ -163,7 +162,6 @@ python app.py --since-seconds 120
 python app.py --since-hours 24
 ```
 
-
 ### Flexible Notifications (Telegram, Webhook, etc.)
 
 - Configuration supports multiple channels with type and provider data:
@@ -233,6 +231,7 @@ notifications:
 To run the brute-force detector periodically, you can set up a cron job. Here’s an example of how to configure it to run every 5 minutes:
 
 1.  Open your crontab for editing:
+
     ```bash
     crontab -e
     ```
@@ -259,6 +258,9 @@ To run the brute-force detector periodically, you can set up a cron job. Here’
 - Telegram alerts use Python's standard `urllib` to avoid extra dependencies.
 - This project is suitable for a public GitHub repository demonstrating Linux log parsing, detection logic, and clean Python engineering.
 
+## Demo
+
+![Demo GIF](assets/demo.gif)
 
 ## Contributing
 
