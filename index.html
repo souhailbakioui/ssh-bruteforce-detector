@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSH Brute-force Detector - Admin Guide</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #24292e;
+            --muted: #586069;
+            --border: #e1e4e8;
+            --code-bg: #f6f8fa;
+            --accent: #0366d6;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0d1117;
+                --text: #c9d1d9;
+                --muted: #8b949e;
+                --border: #30363d;
+                --code-bg: #161b22;
+                --accent: #58a6ff;
+            }
+        }
+        [data-theme="dark"] {
+            --bg: #0d1117;
+            --text: #c9d1d9;
+            --muted: #8b949e;
+            --border: #30363d;
+            --code-bg: #161b22;
+            --accent: #58a6ff;
+        }
+        [data-theme="light"] {
+            --bg: #ffffff;
+            --text: #24292e;
+            --muted: #586069;
+            --border: #e1e4e8;
+            --code-bg: #f6f8fa;
+            --accent: #0366d6;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 40px 20px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .wrapper { max-width: 900px; margin: 0 auto; }
+        header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .header-left h1 { font-size: 24px; color: var(--accent); margin-bottom: 6px; }
+        .header-left p.desc { color: var(--muted); font-size: 14px; }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .badge {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            font-size: 12px;
+            border-radius: 20px;
+            color: var(--muted);
+        }
+        .theme-btn {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .theme-btn:hover { background: var(--border); }
+
+        h2 { font-size: 18px; margin: 30px 0 12px 0; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+        p, li { font-size: 14px; color: var(--text); margin-bottom: 10px; }
+        ul { padding-left: 20px; margin-bottom: 15px; }
+        pre, code {
+            font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 13px;
+        }
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 14px;
+            overflow-x: auto;
+            margin-bottom: 16px;
+        }
+        code {
+            background-color: var(--code-bg);
+            padding: 2px 5px;
+            border-radius: 3px;
+            border: 1px solid var(--border);
+        }
+        pre code { background: none; border: none; padding: 0; }
+        
+        /* Interactive Tool Box */
+        .tool-box {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .tool-box h3 { font-size: 15px; margin-bottom: 12px; color: var(--accent); }
+        .interactive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+        select, input {
+            padding: 6px 10px;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .output-code {
+            background: var(--bg);
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 12.5px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0 25px 0;
+            font-size: 13.5px;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th { background-color: var(--code-bg); }
+
+        footer {
+            margin-top: 50px;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+            font-size: 13px;
+            color: var(--muted);
+            text-align: center;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <header>
+        <div class="header-left">
+            <h1>SSH Brute-force Detector</h1>
+            <p class="desc">Sysadmin Reference & Interactive Config Generator</p>
+        </div>
+        <div class="header-right">
+            <span class="badge">Detection Only</span>
+            <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌓 Theme</button>
+        </div>
+    </header>
+
+    <p>
+        A practical, lightweight reference page for managing Linux SSH auth logs. View the core repository on <a href="https://github.com/souhailbakioui/ssh-bruteforce-detector" target="_blank">GitHub</a>.
+    </p>
+
+    <!-- Interactive Config Generator -->
+    <div class="tool-box">
+        <h3>⚙️ Interactive Config Generator (config.yaml)</h3>
+        <div class="interactive-grid">
+            <div class="control-group">
+                <label>Log Path:</label>
+                <select id="cfgLog" onchange="updateConfig()">
+                    <option value="/var/log/auth.log">/var/log/auth.log (Debian/Ubuntu)</option>
+                    <option value="/var/log/secure">/var/log/secure (RHEL/CentOS)</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>Threshold Attempts:</label>
+                <select id="cfgThreshold" onchange="updateConfig()">
+                    <option value="3">3 Attempts</option>
+                    <option value="5" selected>5 Attempts (Default)</option>
+                    <option value="10">10 Attempts</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>Time Window (Seconds):</label>
+                <select id="cfgWindow" onchange="updateConfig()">
+                    <option value="30">30 Seconds</option>
+                    <option value="60" selected>60 Seconds</option>
+                    <option value="300">300 Seconds (5 Mins)</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>Notification Channel:</label>
+                <select id="cfgNotify" onchange="updateConfig()">
+                    <option value="none">None (Disabled)</option>
+                    <option value="telegram">Telegram Bot</option>
+                    <option value="slack">Slack Webhook</option>
+                </select>
+            </div>
+        </div>
+        <label>Generated config.yaml Output:</label>
+        <div class="output-code" id="configOutput"></div>
+    </div>
+
+    <!-- Interactive Cron Tool -->
+    <div class="tool-box">
+        <h3>⚡ Interactive Cron Command Generator</h3>
+        <div class="interactive-grid">
+            <div class="control-group">
+                <label>Interval:</label>
+                <select id="cronInterval" onchange="updateCron()">
+                    <option value="*/5 * * * *">Every 5 Minutes</option>
+                    <option value="*/15 * * * *">Every 15 Minutes</option>
+                    <option value="0 * * * *">Hourly</option>
+                </select>
+            </div>
+            <div class="control-group" style="grid-column: span 2;">
+                <label>Project Path:</label>
+                <input type="text" id="projectPath" value="/opt/ssh-detector" oninput="updateCron()">
+            </div>
+        </div>
+        <label>Cron Line:</label>
+        <div class="output-code" id="cronOutput"></div>
+    </div>
+
+    <h2>CLI Flags Reference</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Flag</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>--config, -c</code></td>
+                <td>Path to custom YAML/JSON config file.</td>
+            </tr>
+            <tr>
+                <td><code>--output, -o</code></td>
+                <td>Override report save path.</td>
+            </tr>
+            <tr>
+                <td><code>--dry-run</code></td>
+                <td>Print report to stdout only (disables saving and notifications).</td>
+            </tr>
+            <tr>
+                <td><code>--threshold</code></td>
+                <td>Override attempt threshold dynamically.</td>
+            </tr>
+            <tr>
+                <td><code>--since-hours</code></td>
+                <td>Limit analysis window to the last N hours.</td>
+            </tr>
+            <tr>
+                <td><code>--offset-state</code></td>
+                <td>File path to track file offsets for incremental log reads.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Quick Setup</h2>
+    <pre><code>git clone https://github.com/souhailbakioui/ssh-bruteforce-detector.git
+cd ssh-bruteforce-detector
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</code></pre>
+
+    <footer>
+        Maintained by <a href="https://github.com/souhailbakioui" target="_blank">Souhail Bakioui</a>. MIT License.
+    </footer>
+</div>
+
+<script>
+// Auto theme detection & toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const currentTheme = html.getAttribute('data-theme');
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    
+    let newTheme;
+    if (currentTheme) {
+        newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    } else {
+        newTheme = systemDark ? 'light' : 'dark';
+    }
+    
+    html.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+}
+
+// Initialize theme on load (respects saved preference or matches browser system settings automatically)
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme) {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+} else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+}
+
+function updateConfig() {
+    const log = document.getElementById('cfgLog').value;
+    const threshold = document.getElementById('cfgThreshold').value;
+    const windowSec = document.getElementById('cfgWindow').value;
+    const notify = document.getElementById('cfgNotify').value;
+
+    let notifyBlock = "";
+    if (notify === "telegram") {
+        notifyBlock = `\nnotifications:\n  telegram:\n    enabled: true\n    data:\n      bot_token: "YOUR_BOT_TOKEN"\n      chat_id: "YOUR_CHAT_ID"`;
+    } else if (notify === "slack") {
+        notifyBlock = `\nnotifications:\n  webhook:\n    enabled: true\n    data:\n      webhook_url: "https://hooks.slack.com/services/..."`;
+    } else {
+        notifyBlock = `\nnotifications:\n  telegram:\n    enabled: false`;
+    }
+
+    const yaml = `log_path: "${log}"\nthreshold_attempts: ${threshold}\ntime_window_seconds: ${windowSec}\noutput:\n  save: true\n  path: "report.json"${notifyBlock}`;
+    document.getElementById('configOutput').innerText = yaml;
+}
+
+function updateCron() {
+    const interval = document.getElementById('cronInterval').value;
+    const path = document.getElementById('projectPath').value.trim();
+    const cmd = `${interval} /usr/bin/python3 ${path}/app.py --config ${path}/config.yaml >> ${path}/cron.log 2>&1`;
+    document.getElementById('cronOutput').innerText = cmd;
+}
+
+// Initialize tools on load
+updateConfig();
+updateCron();
+</script>
+
+</body>
+</html>
