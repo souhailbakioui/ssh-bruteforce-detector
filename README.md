@@ -4,6 +4,7 @@
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/release/python-380/)
 
 A lightweight Python tool that detects SSH brute-force activity by analyzing Linux authentication logs. It is detection-only: it does not block IPs, modify firewall rules, or change any system configuration.
+> **🌐 Live Documentation & Interactive Guide:** [View Live Website](https://souhailbakioui.github.io/ssh-bruteforce-detector/)
 
 ## What It Does
 
